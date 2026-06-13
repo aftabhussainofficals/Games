@@ -1,5 +1,6 @@
 #include "../../include/game/GameDraw.h"
 #include "../../include/game/GameTime.h"
+#include <algorithm>
 
 vector<string> buildPanel(Game& game) {
     vector<string> panel;
@@ -69,24 +70,13 @@ void drawGame(Game& game) {
     cout.flush();
 }
 
-// helper: format and print one leaderboard row
 static void printEntry(int rank, PlayerRecord& rec, const string& playerName,
                        const string& borderColor, int BOX_WIDTH) {
-    string name = rec.getName();
-    if ((int)name.size() > 9) name = name.substr(0, 9);
-    while ((int)name.size() < 9) name += ' ';
-
-    string sc = to_string(rec.getHighScore());
-    while ((int)sc.size() < 5) sc = ' ' + sc;
-
-    string lv = to_string(rec.getHighLevel());
-    while ((int)lv.size() < 3) lv = ' ' + lv;
-
-    string md = rec.getLastMode();
-    if ((int)md.size() > 4) md = md.substr(0, 4);
-
-    string rk = to_string(rank);
-    while ((int)rk.size() < 2) rk = ' ' + rk;
+    string name = padRight(truncate(rec.getName(), 9), 9);
+    string sc   = padLeft(to_string(rec.getHighScore()), 5);
+    string lv   = padLeft(to_string(rec.getHighLevel()), 3);
+    string md   = truncate(rec.getLastMode(), 4);
+    string rk   = padLeft(to_string(rank), 2);
 
     string row = "  " + rk + " " + name + " " + sc + " " + lv + " " + md;
     int pad = BOX_WIDTH - (int)row.size();
@@ -147,12 +137,11 @@ void showGameOver(Game& game, vector<PlayerRecord>& records, string playerName) 
     if (records.empty()) {
         printBoxRow("  No scores yet.", 16, BOX_WIDTH, color);
     } else {
-        // sort descending by highScore
+        // sort descending by highScore using std::sort
         vector<PlayerRecord> sorted = records;
-        for (int i = 0; i < (int)sorted.size() - 1; i++)
-            for (int j = 0; j < (int)sorted.size() - 1 - i; j++)
-                if (sorted[j].getHighScore() < sorted[j+1].getHighScore())
-                    swap(sorted[j], sorted[j+1]);
+        sort(sorted.begin(), sorted.end(), [](PlayerRecord& a, PlayerRecord& b) {
+            return a.getHighScore() > b.getHighScore();
+        });
 
         // find current player rank
         int playerPos = -1;

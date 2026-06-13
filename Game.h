@@ -7,16 +7,10 @@
 #include <ctime>
 #include <conio.h>
 #include <windows.h>
+
+#include "shared/ConsoleUtils.h"
+
 using namespace std;
-
-inline void hideCursor() {
-    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
-    CONSOLE_CURSOR_INFO ci;
-    GetConsoleCursorInfo(h, &ci);
-    ci.bVisible = false;
-    SetConsoleCursorInfo(h, &ci);
-}
-
 
 class Game {
 public:

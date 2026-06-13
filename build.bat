@@ -8,10 +8,10 @@ popd
 
 echo.
 echo Building Game Hub...
-g++ Menu.cpp -I . -o Games.exe
+g++ Menu.cpp shared/ConsoleUtils.cpp shared/StringUtils.cpp -I . -o Games.exe
 if %errorlevel% equ 0 (
     echo.
-    echo Build successful! Run GameHub.exe to start.
+    echo Build successful! Run Games.exe to start.
 ) else (
     echo Build failed!
     pause
