@@ -1,6 +1,9 @@
 #include "Game.h"
 
-void cls() { system("cls"); }
+void cls() {
+    cout << "\033[2J\033[H";
+    cout.flush();
+}
 
 void drawMenu(int selected, vector<Game*>& allGames) {
     cls();

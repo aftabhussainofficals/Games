@@ -3,17 +3,40 @@
 
 string DB_FILE = "db/scores.json";
 
+static string escapeJson(const string& s) {
+    string result;
+    result.reserve(s.size());
+    for (char c : s) {
+        if (c == '"')       result += "\\\"";
+        else if (c == '\\') result += "\\\\";
+        else if (c == '\n')  result += "\\n";
+        else if (c == '\r')  result += "\\r";
+        else if (c == '\t')  result += "\\t";
+        else                 result += c;
+    }
+    return result;
+}
+
+static int safeStoi(const string& s) {
+    try {
+        return stoi(s);
+    } catch (...) {
+        return 0;
+    }
+}
+
 string extractValue(string json, string key) {
     string search = "\"" + key + "\": ";
-    int position = json.find(search);
-    if (position == -1) return "";
+    size_t position = json.find(search);
+    if (position == string::npos) return "";
 
-    int start = position + search.size();
-    int end = start;
+    size_t start = position + search.size();
+    size_t end = start;
 
     if (json[start] == '"') {
         start++;
         end = json.find('"', start);
+        if (end == string::npos) return "";
         return json.substr(start, end - start);
     }
 
@@ -37,19 +60,19 @@ vector<PlayerRecord> loadScores() {
     }
     file.close();
 
-    int position = 0;
+    size_t position = 0;
     while (true) {
-        int start = content.find('{', position);
-        int end = content.find('}', position);
-        if (start == -1 || end == -1) {
+        size_t start = content.find('{', position);
+        size_t end = content.find('}', position);
+        if (start == string::npos || end == string::npos) {
             break;
         }
 
         string block = content.substr(start, end - start + 1);
         string rName  = extractValue(block, "name");
-        int    rGames = stoi("0" + extractValue(block, "games"));
-        int    rHS    = stoi("0" + extractValue(block, "highScore"));
-        int    rHL    = stoi("0" + extractValue(block, "highLevel"));
+        int    rGames = safeStoi(extractValue(block, "games"));
+        int    rHS    = safeStoi(extractValue(block, "highScore"));
+        int    rHL    = safeStoi(extractValue(block, "highLevel"));
         string rMode  = extractValue(block, "lastMode");
         if (rMode.empty()) rMode = "Normal";
 
@@ -66,11 +89,11 @@ void saveScores(vector<PlayerRecord>& records) {
     file << "[\n";
     
     for (int i = 0; i < records.size(); i++) {
-        file << "  { \"name\": \"" << records[i].getName() << "\",";
+        file << "  { \"name\": \"" << escapeJson(records[i].getName()) << "\",";
         file << " \"games\": " << records[i].getGames() << ",";
         file << " \"highScore\": " << records[i].getHighScore() << ",";
         file << " \"highLevel\": " << records[i].getHighLevel() << ",";
-        file << " \"lastMode\": \"" << records[i].getLastMode() << "\" }";
+        file << " \"lastMode\": \"" << escapeJson(records[i].getLastMode()) << "\" }";
         
         if (i < records.size() - 1) {
             file << ",";

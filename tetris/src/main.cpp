@@ -12,6 +12,7 @@ int main() {
     string playerName;
     getline(cin, playerName);
     if (playerName.empty()) playerName = "Player";
+    if (playerName.size() > 20) playerName = playerName.substr(0, 20);
 
     while (true) {
         Menu mainMenu(false);
