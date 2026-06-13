@@ -11,6 +11,7 @@ void spawnNext(Game& game) {
 }
 
 Grid rotateShape(Grid shape) {
+    if (shape.empty() || shape[0].empty()) return shape;
     int rows = shape.size();
     int cols = shape[0].size();
 

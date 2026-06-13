@@ -28,5 +28,5 @@ public:
 };
 
 vector<PlayerRecord> loadScores();
-void saveScores(vector<PlayerRecord>& records);
+bool saveScores(vector<PlayerRecord>& records);
 void updatePlayer(vector<PlayerRecord>& records, string name, int score, int level, string mode);

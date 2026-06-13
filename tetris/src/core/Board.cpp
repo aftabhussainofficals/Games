@@ -21,10 +21,14 @@ bool Board::hasCollision(Piece& piece, int newCol, int newRow) {
 }
 
 void Board::lockPiece(Piece& piece) {
-    for (int shapeRow = 0; shapeRow < piece.shape.size(); shapeRow++) {
-        for (int shapeCol = 0; shapeCol < piece.shape[shapeRow].size(); shapeCol++) {
+    for (int shapeRow = 0; shapeRow < (int)piece.shape.size(); shapeRow++) {
+        for (int shapeCol = 0; shapeCol < (int)piece.shape[shapeRow].size(); shapeCol++) {
             if (piece.shape[shapeRow][shapeCol] != 0) {
-                grid[piece.row + shapeRow][piece.col + shapeCol] = piece.typeIndex + 1;
+                int bRow = piece.row + shapeRow;
+                int bCol = piece.col + shapeCol;
+                if (bRow >= 0 && bRow < HEIGHT && bCol >= 0 && bCol < WIDTH) {
+                    grid[bRow][bCol] = piece.typeIndex + 1;
+                }
             }
         }
     }
