@@ -4,24 +4,20 @@
 
 class ChallengeGame : public Game {
 public:
-    Timer timer;  
+    Timer timer;
 
-    static const int CHALLENGE_SECS = 300;
-    static const int TARGET_SCORE   = 1500;
+    ChallengeGame()
+        : Game(true), timer(GameConstants::CHALLENGE_SECS) {}
 
-    ChallengeGame() : Game(true), timer(CHALLENGE_SECS) {}
-
-    
     virtual bool isGameOver() const override {
-        return gameOver || timer.expired() || score >= TARGET_SCORE;
+        return gameOver || timer.expired() || score >= GameConstants::TARGET_SCORE;
     }
 
-    
     virtual string getTimeDisplay() const override {
         return timer.formatted();
     }
 
     virtual bool isChallenge() const override { return true; }
 
-    bool hasWon() const { return score >= TARGET_SCORE; }
+    bool hasWon() const { return score >= GameConstants::TARGET_SCORE; }
 };

@@ -1,9 +1,9 @@
 #include "Game.h"
-
-void cls() { system("cls"); }
+#include "shared/ConsoleUtils.h"
 
 void drawMenu(int selected, vector<Game*>& allGames) {
-    cls();
+    clearScreen();
+    moveToTop();
     cout << "\n";
     cout << "   ==============================\n";
     cout << "  |         GAME  HUB            |\n";
@@ -25,12 +25,7 @@ void drawMenu(int selected, vector<Game*>& allGames) {
 }
 
 int main() {
-    srand((unsigned)time(nullptr));
-    SetConsoleOutputCP(CP_UTF8);
-    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
-    DWORD mode = 0;
-    GetConsoleMode(hOut, &mode);
-    SetConsoleMode(hOut, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+    setupConsole();
     hideCursor();
 
     vector<Game*> allGames = {
@@ -45,25 +40,24 @@ int main() {
     drawMenu(selected, allGames);
 
     while (true) {
-        int ch = _getch();
-        if (ch == 0 || ch == 224) ch = _getch();
+        char key = readKey();
 
-        if (ch == 'w' || ch == 'W' || ch == 72) {
+        if (key == 'w') {
             selected = (selected - 1 + TOTAL) % TOTAL;
             drawMenu(selected, allGames);
-        } else if (ch == 's' || ch == 'S' || ch == 80) {
+        } else if (key == 's') {
             selected = (selected + 1) % TOTAL;
             drawMenu(selected, allGames);
-        } else if (ch == '\r') {
+        } else if (key == '\r' || key == '\n') {
             if (selected >= 0 && selected <= 2) {
-                allGames[selected]->play();              // polymorphic call
+                allGames[selected]->play();
             } else if (selected == 3) {
-                // pick randomly from ALL games — play() handles unavailable itself
                 int idx = rand() % 3;
-                cls();
+                clearScreen();
+                moveToTop();
                 cout << "\n  \033[33mRandomly selected: \033[32m"
                      << allGames[idx]->getTitle() << "\033[0m\n\n";
-                allGames[idx]->play();                   // polymorphic call
+                allGames[idx]->play();
             } else if (selected == 4) {
                 break;
             }
@@ -72,7 +66,9 @@ int main() {
     }
 
     for (Game* g : allGames) delete g;
-    cls();
+    clearScreen();
+    moveToTop();
     cout << "\n  Goodbye!\n\n";
+    showCursor();
     return 0;
 }

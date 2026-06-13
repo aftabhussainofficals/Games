@@ -1,5 +1,6 @@
 #pragma once
 #include "../ui/tetris.h"
+#include "GameTime.h"
 
 class Timer {
 private:
@@ -11,18 +12,11 @@ public:
         startTime = time(nullptr);
     }
 
-    int elapsed()   const { return (int)(time(nullptr) - startTime); }
-    int remaining() const {
-        int r = durationSecs - elapsed();
-        return r < 0 ? 0 : r;
-    }
+    int elapsed()   const { return elapsedSeconds(startTime); }
+    int remaining() const { return remainingSeconds(startTime, durationSecs); }
     bool expired()  const { return remaining() == 0; }
 
     string formatted() const {
-        int t  = remaining();
-        int mm = t / 60, ss = t % 60;
-        string m = (mm < 10 ? "0" : "") + to_string(mm);
-        string s = (ss < 10 ? "0" : "") + to_string(ss);
-        return m + ":" + s;
+        return formatTime(remaining());
     }
 };

@@ -1,5 +1,8 @@
 #pragma once
-#include "Game.h"
+#include <string>
+#include <ctime>
+
+using namespace std;
 
 int    elapsedSeconds(time_t startTime);
 int    remainingSeconds(time_t startTime, int challengeSecs);
