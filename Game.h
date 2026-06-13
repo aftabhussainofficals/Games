@@ -11,8 +11,9 @@ using namespace std;
 
 inline void hideCursor() {
     HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+    if (h == INVALID_HANDLE_VALUE) return;
     CONSOLE_CURSOR_INFO ci;
-    GetConsoleCursorInfo(h, &ci);
+    if (!GetConsoleCursorInfo(h, &ci)) return;
     ci.bVisible = false;
     SetConsoleCursorInfo(h, &ci);
 }
@@ -42,7 +43,12 @@ public:
 
     virtual void play() override {
         if (isAvailable()) {
-            system("cd tetris && tetris.exe");
+            int result = system("cd tetris && tetris.exe");
+            if (result != 0) {
+                cout << "\n  Tetris exited with an error (code " << result << ").\n";
+                cout << "  Press any key to go back...\n";
+                _getch();
+            }
         } else {
             cout << "\n  Tetris executable not found.\n";
             cout << "  Run tetris/build.bat first.\n";

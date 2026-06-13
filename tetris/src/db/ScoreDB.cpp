@@ -1,5 +1,7 @@
 #include "../../include/db/ScoreDB.h"
 #include <fstream>
+#include <stdexcept>
+#include <cstdio>
 
 string DB_FILE = "db/scores.json";
 
@@ -14,6 +16,7 @@ string extractValue(string json, string key) {
     if (json[start] == '"') {
         start++;
         end = json.find('"', start);
+        if (end == (int)string::npos) return "";
         return json.substr(start, end - start);
     }
 
@@ -47,9 +50,17 @@ vector<PlayerRecord> loadScores() {
 
         string block = content.substr(start, end - start + 1);
         string rName  = extractValue(block, "name");
-        int    rGames = stoi("0" + extractValue(block, "games"));
-        int    rHS    = stoi("0" + extractValue(block, "highScore"));
-        int    rHL    = stoi("0" + extractValue(block, "highLevel"));
+
+        int rGames = 0, rHS = 0, rHL = 0;
+        try {
+            rGames = stoi("0" + extractValue(block, "games"));
+            rHS    = stoi("0" + extractValue(block, "highScore"));
+            rHL    = stoi("0" + extractValue(block, "highLevel"));
+        } catch (const exception&) {
+            position = end + 1;
+            continue;
+        }
+
         string rMode  = extractValue(block, "lastMode");
         if (rMode.empty()) rMode = "Normal";
 
@@ -61,8 +72,12 @@ vector<PlayerRecord> loadScores() {
     return records;
 }
 
-void saveScores(vector<PlayerRecord>& records) {
+bool saveScores(vector<PlayerRecord>& records) {
     ofstream file(DB_FILE);
+    if (!file.is_open()) {
+        cerr << "Error: could not open " << DB_FILE << " for writing." << endl;
+        return false;
+    }
     file << "[\n";
     
     for (int i = 0; i < records.size(); i++) {
@@ -79,7 +94,15 @@ void saveScores(vector<PlayerRecord>& records) {
     }
     
     file << "]\n";
+
+    if (file.fail()) {
+        cerr << "Error: failed to write scores to " << DB_FILE << "." << endl;
+        file.close();
+        return false;
+    }
+
     file.close();
+    return true;
 }
 
 void updatePlayer(vector<PlayerRecord>& records, string name, int score, int level, string mode) {
@@ -101,5 +124,7 @@ void updatePlayer(vector<PlayerRecord>& records, string name, int score, int lev
         records[foundIndex].updateHighLevel(level);
     }
     
-    saveScores(records);
+    if (!saveScores(records)) {
+        cerr << "Warning: player data for \"" << name << "\" could not be saved." << endl;
+    }
 }
