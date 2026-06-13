@@ -1,0 +1,6 @@
+tetris/tests/test_board
+tetris/tests/test_gamelogic
+tetris/tests/test_gametime
+tetris/tests/test_scoredb
+tetris/tests/test_piecedata
+tetris/tests/test_colors
