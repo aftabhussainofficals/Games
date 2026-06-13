@@ -21,6 +21,17 @@ static const char* COUNTDOWN_DIGITS[4][5] = {
     { " [][] ",   "   [] ",   " [][] ",   "   [] ",   " [][] "   },  // 3
 };
 
-int getPieceColor(int typeIndex) { return PIECE_COLORS[typeIndex]; }
-Grid getPieceShape(int typeIndex) { return PIECE_SHAPES[typeIndex]; }
-const char* getCountdownRow(int digit, int row) { return COUNTDOWN_DIGITS[digit][row]; }
+int getPieceColor(int typeIndex) {
+    if (typeIndex < 0 || typeIndex >= 7) return 37;
+    return PIECE_COLORS[typeIndex];
+}
+
+Grid getPieceShape(int typeIndex) {
+    if (typeIndex < 0 || typeIndex >= 7) return {{1}};
+    return PIECE_SHAPES[typeIndex];
+}
+
+const char* getCountdownRow(int digit, int row) {
+    if (digit < 1 || digit > 3 || row < 0 || row > 4) return "      ";
+    return COUNTDOWN_DIGITS[digit][row];
+}

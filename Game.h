@@ -42,7 +42,7 @@ public:
 
     virtual void play() override {
         if (isAvailable()) {
-            system("cd tetris && tetris.exe");
+            system("cd tetris && .\\tetris.exe");
         } else {
             cout << "\n  Tetris executable not found.\n";
             cout << "  Run tetris/build.bat first.\n";
